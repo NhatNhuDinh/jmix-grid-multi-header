@@ -10,6 +10,7 @@ vaadin-grid.asset-inline-grid::part(header-cell) {
     background: #fff0cf;
     color: #2f2f2f;
     font-weight: 500;
+    min-height: 72px;
     padding: 0;
 }
 
@@ -20,7 +21,7 @@ vaadin-grid.asset-inline-grid::part(body-cell) {
 
 .asset-header-single,
 .asset-multi-header {
-    min-height: 48px;
+    min-height: 68px;
     width: 100%;
 }
 
@@ -28,8 +29,10 @@ vaadin-grid.asset-inline-grid::part(body-cell) {
     align-items: center;
     display: flex;
     justify-content: center;
-    padding: 0 6px;
+    line-height: 1.25;
+    padding: 0 8px;
     text-align: center;
+    white-space: normal;
 }
 
 .asset-header-title,
@@ -38,12 +41,12 @@ vaadin-grid.asset-inline-grid::part(body-cell) {
     box-sizing: border-box;
     display: flex;
     justify-content: center;
-    min-height: 24px;
-    overflow: hidden;
-    padding: 0 6px;
+    line-height: 1.25;
+    min-height: 34px;
+    overflow: visible;
+    padding: 0 8px;
     text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
     width: 100%;
 }
 
@@ -52,7 +55,7 @@ vaadin-grid.asset-inline-grid::part(body-cell) {
 }
 
 .asset-header-subrow {
-    min-height: 24px;
+    min-height: 34px;
 }
 
 .asset-header-subrow .asset-header-child + .asset-header-child {

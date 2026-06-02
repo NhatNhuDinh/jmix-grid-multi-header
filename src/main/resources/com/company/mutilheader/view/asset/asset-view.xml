@@ -127,15 +127,15 @@
                       classNames="asset-inline-grid"
                       themeNames="column-borders, row-stripes, compact">
                 <columns sortable="false" resizable="true">
-                    <column key="lineNumber" flexGrow="0" width="60px" textAlign="CENTER"/>
-                    <column key="assetInfo" flexGrow="4"/>
-                    <column property="quantity" flexGrow="1"/>
-                    <column property="unitPrice" flexGrow="1"/>
-                    <column key="depreciationPolicy" flexGrow="3"/>
-                    <column key="depreciationValue" flexGrow="3"/>
-                    <column key="depreciationTimeInfo" flexGrow="3"/>
-                    <column key="usageInfo" flexGrow="3"/>
-                    <column property="note" flexGrow="2"/>
+                    <column key="lineNumber" flexGrow="0" width="72px" textAlign="CENTER"/>
+                    <column key="assetInfo" flexGrow="0" width="420px"/>
+                    <column property="quantity" flexGrow="0" width="150px"/>
+                    <column property="unitPrice" flexGrow="0" width="160px"/>
+                    <column key="depreciationPolicy" flexGrow="0" width="240px"/>
+                    <column key="depreciationValue" flexGrow="0" width="240px"/>
+                    <column key="depreciationTimeInfo" flexGrow="0" width="240px"/>
+                    <column key="usageInfo" flexGrow="0" width="280px"/>
+                    <column property="note" flexGrow="0" width="190px"/>
                     <column key="columnAction" flexGrow="0" width="60px" textAlign="CENTER"/>
                 </columns>
             </dataGrid>
