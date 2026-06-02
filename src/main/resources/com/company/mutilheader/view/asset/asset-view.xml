@@ -5,10 +5,78 @@
     <data readOnly="false">
         <collection id="assetsDc"
                     class="com.company.mutilheader.entity.Asset">
-            <fetchPlan extends="_base"/>
+            <fetchPlan extends="_base">
+                <property name="category" fetchPlan="_base"/>
+                <property name="condition" fetchPlan="_base"/>
+                <property name="depreciationMethod" fetchPlan="_base"/>
+                <property name="depreciationSkipReason" fetchPlan="_base"/>
+                <property name="depreciationTimeUnit" fetchPlan="_base"/>
+                <property name="departmentUsing" fetchPlan="_base"/>
+                <property name="employeeUsing" fetchPlan="_base">
+                    <property name="department" fetchPlan="_base"/>
+                </property>
+            </fetchPlan>
             <loader id="assetsDl" readOnly="false">
                 <query>
                     <![CDATA[select e from Asset e order by e.createdDate desc]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="assetCategoriesDc" class="com.company.mutilheader.entity.AssetCategory">
+            <fetchPlan extends="_base"/>
+            <loader id="assetCategoriesDl">
+                <query>
+                    <![CDATA[select e from AssetCategory e where e.active = true order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="assetConditionsDc" class="com.company.mutilheader.entity.AssetCondition">
+            <fetchPlan extends="_base"/>
+            <loader id="assetConditionsDl">
+                <query>
+                    <![CDATA[select e from AssetCondition e where e.active = true order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="depreciationMethodsDc" class="com.company.mutilheader.entity.DepreciationMethod">
+            <fetchPlan extends="_base"/>
+            <loader id="depreciationMethodsDl">
+                <query>
+                    <![CDATA[select e from DepreciationMethod e where e.active = true order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="depreciationSkipReasonsDc" class="com.company.mutilheader.entity.DepreciationSkipReason">
+            <fetchPlan extends="_base"/>
+            <loader id="depreciationSkipReasonsDl">
+                <query>
+                    <![CDATA[select e from DepreciationSkipReason e where e.active = true order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="depreciationTimeUnitsDc" class="com.company.mutilheader.entity.DepreciationTimeUnit">
+            <fetchPlan extends="_base"/>
+            <loader id="depreciationTimeUnitsDl">
+                <query>
+                    <![CDATA[select e from DepreciationTimeUnit e where e.active = true order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="departmentsDc" class="com.company.mutilheader.entity.Department">
+            <fetchPlan extends="_base"/>
+            <loader id="departmentsDl">
+                <query>
+                    <![CDATA[select e from Department e where e.active = true order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="employeesDc" class="com.company.mutilheader.entity.Employee">
+            <fetchPlan extends="_base">
+                <property name="department" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="employeesDl">
+                <query>
+                    <![CDATA[select e from Employee e where e.active = true order by e.fullName]]>
                 </query>
             </loader>
         </collection>
@@ -28,7 +96,7 @@
                   alignItems="CENTER"
                   classNames="asset-action-panel">
                 <textField id="searchField"
-                           placeholder="Tìm theo tài sản, mã định danh, người sử dụng"
+                           placeholder="msg://assetView.searchField.placeholder"
                            clearButtonVisible="true"
                            width="360px">
                     <prefix>
@@ -37,19 +105,19 @@
                 </textField>
                 <span css="flex-grow:1;"/>
                 <button id="addButton"
-                        text="Thêm"
+                        text="msg://assetView.addButton.text"
                         themeNames="primary, small"/>
                 <button id="copyButton"
-                        text="Sao chép"
+                        text="msg://assetView.copyButton.text"
                         themeNames="small"/>
                 <button id="removeButton"
-                        text="Xóa"
+                        text="msg://assetView.removeButton.text"
                         themeNames="error, small"/>
                 <button id="saveButton"
-                        text="Lưu"
+                        text="msg://assetView.saveButton.text"
                         themeNames="primary, small"/>
                 <button id="reloadButton"
-                        text="Tải lại"
+                        text="msg://assetView.reloadButton.text"
                         themeNames="small"/>
             </hbox>
             <dataGrid id="assetsDataGrid"

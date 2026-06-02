@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+
+    <changeSet id="1" author="mutil-header">
+        <createTable tableName="ASSET_CATEGORY">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_ASSET_CATEGORY"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)"/>
+            <column name="NAME" type="varchar(255)"/>
+            <column name="ACTIVE" type="boolean" defaultValueBoolean="true"/>
+        </createTable>
+        <createIndex indexName="IDX_ASSET_CATEGORY_CODE" tableName="ASSET_CATEGORY">
+            <column name="CODE"/>
+        </createIndex>
+
+        <createTable tableName="ASSET_CONDITION">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_ASSET_CONDITION"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)"/>
+            <column name="NAME" type="varchar(255)"/>
+            <column name="ACTIVE" type="boolean" defaultValueBoolean="true"/>
+        </createTable>
+        <createIndex indexName="IDX_ASSET_CONDITION_CODE" tableName="ASSET_CONDITION">
+            <column name="CODE"/>
+        </createIndex>
+
+        <createTable tableName="DEPRECIATION_METHOD">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_DEPRECIATION_METHOD"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)"/>
+            <column name="NAME" type="varchar(255)"/>
+            <column name="ACTIVE" type="boolean" defaultValueBoolean="true"/>
+        </createTable>
+        <createIndex indexName="IDX_DEPRECIATION_METHOD_CODE" tableName="DEPRECIATION_METHOD">
+            <column name="CODE"/>
+        </createIndex>
+
+        <createTable tableName="DEPRECIATION_SKIP_REASON">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_DEPRECIATION_SKIP_REASON"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)"/>
+            <column name="NAME" type="varchar(255)"/>
+            <column name="ACTIVE" type="boolean" defaultValueBoolean="true"/>
+        </createTable>
+        <createIndex indexName="IDX_DEPRECIATION_SKIP_REASON_CODE" tableName="DEPRECIATION_SKIP_REASON">
+            <column name="CODE"/>
+        </createIndex>
+
+        <createTable tableName="DEPRECIATION_TIME_UNIT">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_DEPRECIATION_TIME_UNIT"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)"/>
+            <column name="NAME" type="varchar(255)"/>
+            <column name="ACTIVE" type="boolean" defaultValueBoolean="true"/>
+        </createTable>
+        <createIndex indexName="IDX_DEPRECIATION_TIME_UNIT_CODE" tableName="DEPRECIATION_TIME_UNIT">
+            <column name="CODE"/>
+        </createIndex>
+
+        <createTable tableName="DEPARTMENT">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_DEPARTMENT"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)"/>
+            <column name="NAME" type="varchar(255)"/>
+            <column name="ACTIVE" type="boolean" defaultValueBoolean="true"/>
+        </createTable>
+        <createIndex indexName="IDX_DEPARTMENT_CODE" tableName="DEPARTMENT">
+            <column name="CODE"/>
+        </createIndex>
+
+        <createTable tableName="EMPLOYEE">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_EMPLOYEE"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)"/>
+            <column name="FULL_NAME" type="varchar(255)"/>
+            <column name="DEPARTMENT_ID" type="${uuid.type}"/>
+            <column name="ACTIVE" type="boolean" defaultValueBoolean="true"/>
+        </createTable>
+        <createIndex indexName="IDX_EMPLOYEE_CODE" tableName="EMPLOYEE">
+            <column name="CODE"/>
+        </createIndex>
+        <createIndex indexName="IDX_EMPLOYEE_DEPARTMENT" tableName="EMPLOYEE">
+            <column name="DEPARTMENT_ID"/>
+        </createIndex>
+        <addForeignKeyConstraint baseTableName="EMPLOYEE"
+                                 baseColumnNames="DEPARTMENT_ID"
+                                 constraintName="FK_EMPLOYEE_DEPARTMENT"
+                                 referencedTableName="DEPARTMENT"
+                                 referencedColumnNames="ID"/>
+    </changeSet>
+
+    <changeSet id="2" author="mutil-header">
+        <addColumn tableName="ASSET">
+            <column name="CATEGORY_ID" type="${uuid.type}"/>
+            <column name="CONDITION_ID" type="${uuid.type}"/>
+            <column name="DEPRECIATION_METHOD_ID" type="${uuid.type}"/>
+            <column name="DEPRECIATION_SKIP_REASON_ID" type="${uuid.type}"/>
+            <column name="DEPRECIATION_TIME_UNIT_ID" type="${uuid.type}"/>
+            <column name="DEPARTMENT_USING_ID" type="${uuid.type}"/>
+            <column name="EMPLOYEE_USING_ID" type="${uuid.type}"/>
+        </addColumn>
+        <createIndex indexName="IDX_ASSET_CATEGORY" tableName="ASSET">
+            <column name="CATEGORY_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_ASSET_CONDITION" tableName="ASSET">
+            <column name="CONDITION_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_ASSET_DEPRECIATION_METHOD" tableName="ASSET">
+            <column name="DEPRECIATION_METHOD_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_ASSET_DEPRECIATION_SKIP_REASON" tableName="ASSET">
+            <column name="DEPRECIATION_SKIP_REASON_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_ASSET_DEPRECIATION_TIME_UNIT" tableName="ASSET">
+            <column name="DEPRECIATION_TIME_UNIT_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_ASSET_DEPARTMENT_USING" tableName="ASSET">
+            <column name="DEPARTMENT_USING_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_ASSET_EMPLOYEE_USING" tableName="ASSET">
+            <column name="EMPLOYEE_USING_ID"/>
+        </createIndex>
+        <addForeignKeyConstraint baseTableName="ASSET" baseColumnNames="CATEGORY_ID"
+                                 constraintName="FK_ASSET_CATEGORY"
+                                 referencedTableName="ASSET_CATEGORY" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="ASSET" baseColumnNames="CONDITION_ID"
+                                 constraintName="FK_ASSET_CONDITION"
+                                 referencedTableName="ASSET_CONDITION" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="ASSET" baseColumnNames="DEPRECIATION_METHOD_ID"
+                                 constraintName="FK_ASSET_DEPRECIATION_METHOD"
+                                 referencedTableName="DEPRECIATION_METHOD" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="ASSET" baseColumnNames="DEPRECIATION_SKIP_REASON_ID"
+                                 constraintName="FK_ASSET_DEPRECIATION_SKIP_REASON"
+                                 referencedTableName="DEPRECIATION_SKIP_REASON" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="ASSET" baseColumnNames="DEPRECIATION_TIME_UNIT_ID"
+                                 constraintName="FK_ASSET_DEPRECIATION_TIME_UNIT"
+                                 referencedTableName="DEPRECIATION_TIME_UNIT" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="ASSET" baseColumnNames="DEPARTMENT_USING_ID"
+                                 constraintName="FK_ASSET_DEPARTMENT_USING"
+                                 referencedTableName="DEPARTMENT" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="ASSET" baseColumnNames="EMPLOYEE_USING_ID"
+                                 constraintName="FK_ASSET_EMPLOYEE_USING"
+                                 referencedTableName="EMPLOYEE" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <changeSet id="3" author="mutil-header">
+        <insert tableName="ASSET_CATEGORY">
+            <column name="ID" value="00000000-0000-0000-0000-000000000101"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="FURNITURE"/>
+            <column name="NAME" value="Furniture"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="ASSET_CATEGORY">
+            <column name="ID" value="00000000-0000-0000-0000-000000000102"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="IT_EQUIPMENT"/>
+            <column name="NAME" value="IT equipment"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="ASSET_CATEGORY">
+            <column name="ID" value="00000000-0000-0000-0000-000000000103"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="VEHICLE"/>
+            <column name="NAME" value="Vehicle"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+
+        <insert tableName="ASSET_CONDITION">
+            <column name="ID" value="00000000-0000-0000-0000-000000000111"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="NEW"/>
+            <column name="NAME" value="New"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="ASSET_CONDITION">
+            <column name="ID" value="00000000-0000-0000-0000-000000000112"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="IN_USE"/>
+            <column name="NAME" value="In use"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="ASSET_CONDITION">
+            <column name="ID" value="00000000-0000-0000-0000-000000000113"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="MAINTENANCE"/>
+            <column name="NAME" value="Under maintenance"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+
+        <insert tableName="DEPRECIATION_METHOD">
+            <column name="ID" value="00000000-0000-0000-0000-000000000121"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="STRAIGHT_LINE"/>
+            <column name="NAME" value="Straight line"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="DEPRECIATION_METHOD">
+            <column name="ID" value="00000000-0000-0000-0000-000000000122"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="DECLINING_BALANCE"/>
+            <column name="NAME" value="Declining balance"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+
+        <insert tableName="DEPRECIATION_SKIP_REASON">
+            <column name="ID" value="00000000-0000-0000-0000-000000000131"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="NON_DEPRECIABLE"/>
+            <column name="NAME" value="Non-depreciable asset"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="DEPRECIATION_SKIP_REASON">
+            <column name="ID" value="00000000-0000-0000-0000-000000000132"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="FULLY_EXPENSED"/>
+            <column name="NAME" value="Fully expensed"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+
+        <insert tableName="DEPRECIATION_TIME_UNIT">
+            <column name="ID" value="00000000-0000-0000-0000-000000000141"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="MONTH"/>
+            <column name="NAME" value="Month"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="DEPRECIATION_TIME_UNIT">
+            <column name="ID" value="00000000-0000-0000-0000-000000000142"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="YEAR"/>
+            <column name="NAME" value="Year"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+
+        <insert tableName="DEPARTMENT">
+            <column name="ID" value="00000000-0000-0000-0000-000000000201"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="ADMIN"/>
+            <column name="NAME" value="Administration"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="DEPARTMENT">
+            <column name="ID" value="00000000-0000-0000-0000-000000000202"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="IT"/>
+            <column name="NAME" value="Information technology"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="DEPARTMENT">
+            <column name="ID" value="00000000-0000-0000-0000-000000000203"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="FINANCE"/>
+            <column name="NAME" value="Finance"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+
+        <insert tableName="EMPLOYEE">
+            <column name="ID" value="00000000-0000-0000-0000-000000000301"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="EMP001"/>
+            <column name="FULL_NAME" value="Alex Nguyen"/>
+            <column name="DEPARTMENT_ID" value="00000000-0000-0000-0000-000000000201"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="EMPLOYEE">
+            <column name="ID" value="00000000-0000-0000-0000-000000000302"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="EMP002"/>
+            <column name="FULL_NAME" value="Taylor Tran"/>
+            <column name="DEPARTMENT_ID" value="00000000-0000-0000-0000-000000000202"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="EMPLOYEE">
+            <column name="ID" value="00000000-0000-0000-0000-000000000303"/>
+            <column name="VERSION" valueNumeric="1"/>
+            <column name="CODE" value="EMP003"/>
+            <column name="FULL_NAME" value="Jordan Le"/>
+            <column name="DEPARTMENT_ID" value="00000000-0000-0000-0000-000000000203"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

@@ -34,8 +34,13 @@ public class Asset {
     @Column(name = "IDENTIFIER_CODE", length = 100)
     private String identifierCode;
 
-    @Column(name = "STATUS_TEXT", length = 100)
-    private String statusText;
+    @JoinColumn(name = "CATEGORY_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private AssetCategory category;
+
+    @JoinColumn(name = "CONDITION_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private AssetCondition condition;
 
     @Column(name = "QUANTITY")
     private Double quantity;
@@ -43,11 +48,13 @@ public class Asset {
     @Column(name = "UNIT_PRICE")
     private Double unitPrice;
 
-    @Column(name = "DEPRECIATION_METHOD")
-    private String depreciationMethod;
+    @JoinColumn(name = "DEPRECIATION_METHOD_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private DepreciationMethod depreciationMethod;
 
-    @Column(name = "NON_DEPRECIATION_REASON")
-    private String nonDepreciationReason;
+    @JoinColumn(name = "DEPRECIATION_SKIP_REASON_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private DepreciationSkipReason depreciationSkipReason;
 
     @Column(name = "ORIGINAL_COST")
     private Double originalCost;
@@ -58,14 +65,17 @@ public class Asset {
     @Column(name = "DEPRECIATION_TIME")
     private Double depreciationTime;
 
-    @Column(name = "DEPRECIATION_TIME_UNIT", length = 50)
-    private String depreciationTimeUnit;
+    @JoinColumn(name = "DEPRECIATION_TIME_UNIT_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private DepreciationTimeUnit depreciationTimeUnit;
 
-    @Column(name = "DEPARTMENT_USING")
-    private String departmentUsing;
+    @JoinColumn(name = "DEPARTMENT_USING_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Department departmentUsing;
 
-    @Column(name = "USER_USING")
-    private String userUsing;
+    @JoinColumn(name = "EMPLOYEE_USING_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Employee employeeUsing;
 
     @Column(name = "NOTE", length = 1000)
     private String note;
@@ -102,27 +112,27 @@ public class Asset {
         this.note = note;
     }
 
-    public String getUserUsing() {
-        return userUsing;
+    public Employee getEmployeeUsing() {
+        return employeeUsing;
     }
 
-    public void setUserUsing(String userUsing) {
-        this.userUsing = userUsing;
+    public void setEmployeeUsing(Employee employeeUsing) {
+        this.employeeUsing = employeeUsing;
     }
 
-    public String getDepartmentUsing() {
+    public Department getDepartmentUsing() {
         return departmentUsing;
     }
 
-    public void setDepartmentUsing(String departmentUsing) {
+    public void setDepartmentUsing(Department departmentUsing) {
         this.departmentUsing = departmentUsing;
     }
 
-    public String getDepreciationTimeUnit() {
+    public DepreciationTimeUnit getDepreciationTimeUnit() {
         return depreciationTimeUnit;
     }
 
-    public void setDepreciationTimeUnit(String depreciationTimeUnit) {
+    public void setDepreciationTimeUnit(DepreciationTimeUnit depreciationTimeUnit) {
         this.depreciationTimeUnit = depreciationTimeUnit;
     }
 
@@ -150,19 +160,19 @@ public class Asset {
         this.originalCost = originalCost;
     }
 
-    public String getNonDepreciationReason() {
-        return nonDepreciationReason;
+    public DepreciationSkipReason getDepreciationSkipReason() {
+        return depreciationSkipReason;
     }
 
-    public void setNonDepreciationReason(String nonDepreciationReason) {
-        this.nonDepreciationReason = nonDepreciationReason;
+    public void setDepreciationSkipReason(DepreciationSkipReason depreciationSkipReason) {
+        this.depreciationSkipReason = depreciationSkipReason;
     }
 
-    public String getDepreciationMethod() {
+    public DepreciationMethod getDepreciationMethod() {
         return depreciationMethod;
     }
 
-    public void setDepreciationMethod(String depreciationMethod) {
+    public void setDepreciationMethod(DepreciationMethod depreciationMethod) {
         this.depreciationMethod = depreciationMethod;
     }
 
@@ -182,12 +192,20 @@ public class Asset {
         this.quantity = quantity;
     }
 
-    public String getStatusText() {
-        return statusText;
+    public AssetCondition getCondition() {
+        return condition;
     }
 
-    public void setStatusText(String statusText) {
-        this.statusText = statusText;
+    public void setCondition(AssetCondition condition) {
+        this.condition = condition;
+    }
+
+    public AssetCategory getCategory() {
+        return category;
+    }
+
+    public void setCategory(AssetCategory category) {
+        this.category = category;
     }
 
     public String getIdentifierCode() {

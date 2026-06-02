@@ -2,6 +2,13 @@ package com.company.mutilheader.view.asset;
 
 
 import com.company.mutilheader.entity.Asset;
+import com.company.mutilheader.entity.AssetCategory;
+import com.company.mutilheader.entity.AssetCondition;
+import com.company.mutilheader.entity.Department;
+import com.company.mutilheader.entity.DepreciationMethod;
+import com.company.mutilheader.entity.DepreciationSkipReason;
+import com.company.mutilheader.entity.DepreciationTimeUnit;
+import com.company.mutilheader.entity.Employee;
 import com.company.mutilheader.view.main.MainView;
 import com.vaadin.flow.component.AbstractField;
 import com.vaadin.flow.component.ClickEvent;
@@ -23,10 +30,12 @@ import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.router.Route;
 import io.jmix.flowui.Notifications;
 import io.jmix.flowui.UiComponents;
+import io.jmix.flowui.component.combobox.EntityComboBox;
 import io.jmix.flowui.component.grid.DataGrid;
 import io.jmix.flowui.model.CollectionContainer;
 import io.jmix.flowui.model.CollectionLoader;
 import io.jmix.flowui.model.DataContext;
+import io.jmix.flowui.view.MessageBundle;
 import io.jmix.flowui.view.StandardView;
 import io.jmix.flowui.view.Subscribe;
 import io.jmix.flowui.view.Supply;
@@ -61,6 +70,22 @@ public class AssetView extends StandardView {
     private DataGrid<Asset> assetsDataGrid;
     @ViewComponent
     private TextField searchField;
+    @ViewComponent
+    private CollectionContainer<AssetCategory> assetCategoriesDc;
+    @ViewComponent
+    private CollectionContainer<AssetCondition> assetConditionsDc;
+    @ViewComponent
+    private CollectionContainer<DepreciationMethod> depreciationMethodsDc;
+    @ViewComponent
+    private CollectionContainer<DepreciationSkipReason> depreciationSkipReasonsDc;
+    @ViewComponent
+    private CollectionContainer<DepreciationTimeUnit> depreciationTimeUnitsDc;
+    @ViewComponent
+    private CollectionContainer<Department> departmentsDc;
+    @ViewComponent
+    private CollectionContainer<Employee> employeesDc;
+    @ViewComponent
+    private MessageBundle messageBundle;
     @Autowired
     private UiComponents uiComponents;
     @Autowired
@@ -92,7 +117,7 @@ public class AssetView extends StandardView {
         asset.setUnitPrice(0.0);
         asset.setOriginalCost(0.0);
         asset.setDepreciationCost(0.0);
-        asset.setDepreciationTimeUnit("Tháng");
+        asset.setDepreciationTimeUnit(findByCode(depreciationTimeUnitsDc, "MONTH"));
 
         assetsDc.getMutableItems().add(asset);
         assetsDataGrid.scrollToEnd();
@@ -103,14 +128,14 @@ public class AssetView extends StandardView {
     public void onCopyButtonClick(final ClickEvent<Button> event) {
         Asset selected = assetsDataGrid.getSingleSelectedItem();
         if (selected == null) {
-            notifications.show("Chọn một dòng để sao chép.");
+            notifications.show(message("assetView.notification.selectRowToCopy"));
             return;
         }
 
         Asset copy = dataContext.create(Asset.class);
         copyAssetFields(selected, copy);
         if (copy.getName() != null && !copy.getName().isBlank()) {
-            copy.setName(copy.getName() + " - Copy");
+            copy.setName(messageBundle.formatMessage("assetView.copyNameFormat", copy.getName()));
         }
 
         assetsDc.getMutableItems().add(copy);
@@ -122,7 +147,7 @@ public class AssetView extends StandardView {
     public void onRemoveButtonClick(final ClickEvent<Button> event) {
         Asset selected = assetsDataGrid.getSingleSelectedItem();
         if (selected == null) {
-            notifications.show("Chọn một dòng để xóa.");
+            notifications.show(message("assetView.notification.selectRowToRemove"));
             return;
         }
 
@@ -132,14 +157,14 @@ public class AssetView extends StandardView {
     @Subscribe("saveButton")
     public void onSaveButtonClick(final ClickEvent<Button> event) {
         if (!dataContext.hasChanges()) {
-            notifications.show("Không có thay đổi cần lưu.");
+            notifications.show(message("assetView.notification.noChanges"));
             return;
         }
 
         dataContext.save();
         clearComponentCache();
         assetsDl.load();
-        notifications.show("Đã lưu dữ liệu.");
+        notifications.show(message("assetView.notification.saved"));
     }
 
     @Subscribe("reloadButton")
@@ -147,7 +172,7 @@ public class AssetView extends StandardView {
         dataContext.clear();
         clearComponentCache();
         assetsDl.load();
-        notifications.show("Đã tải lại dữ liệu.");
+        notifications.show(message("assetView.notification.reloaded"));
     }
 
     @Supply(to = "assetsDataGrid.lineNumber", subject = "renderer")
@@ -169,14 +194,16 @@ public class AssetView extends StandardView {
     private Renderer<Asset> assetsDataGridQuantityRenderer() {
         return new ComponentRenderer<>(item ->
                 cachedCell("quantity", item,
-                        () -> numberField("Số lượng", item.getQuantity(), 1.0, item::setQuantity, item)));
+                        () -> numberField("assetView.field.quantity.placeholder",
+                                item.getQuantity(), 1.0, item::setQuantity, item)));
     }
 
     @Supply(to = "assetsDataGrid.unitPrice", subject = "renderer")
     private Renderer<Asset> assetsDataGridUnitPriceRenderer() {
         return new ComponentRenderer<>(item ->
                 cachedCell("unitPrice", item,
-                        () -> numberField("Đơn giá", item.getUnitPrice(), 1000.0, item::setUnitPrice, item)));
+                        () -> numberField("assetView.field.unitPrice.placeholder",
+                                item.getUnitPrice(), 1000.0, item::setUnitPrice, item)));
     }
 
     @Supply(to = "assetsDataGrid.depreciationPolicy", subject = "renderer")
@@ -207,7 +234,7 @@ public class AssetView extends StandardView {
     private Renderer<Asset> assetsDataGridNoteRenderer() {
         return new ComponentRenderer<>(item ->
                 cachedCell("note", item,
-                        () -> textField("Nhập ghi chú", item.getNote(), item::setNote, item)));
+                        () -> textField("assetView.field.note.placeholder", item.getNote(), item::setNote, item)));
     }
 
     @Supply(to = "assetsDataGrid.columnAction", subject = "renderer")
@@ -215,7 +242,7 @@ public class AssetView extends StandardView {
         return new ComponentRenderer<>(item -> cachedCell("columnAction", item, () -> {
             Button deleteButton = uiComponents.create(Button.class);
             deleteButton.setIcon(VaadinIcon.TRASH.create());
-            deleteButton.getElement().setAttribute("title", "Xóa");
+            deleteButton.getElement().setAttribute("title", message("assetView.removeButton.text"));
             deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY_INLINE);
             deleteButton.addClickListener(event -> removeAsset(item));
             return deleteButton;
@@ -224,12 +251,16 @@ public class AssetView extends StandardView {
 
     private Component createAssetInfoCell(Asset item) {
         VerticalLayout layout = cellStack();
-        layout.add(textField("Tên tài sản", item.getName(), item::setName, item));
+        layout.add(textField("assetView.field.name.placeholder", item.getName(), item::setName, item));
 
         HorizontalLayout subRow = cellRow();
         subRow.add(
-                textField("Mã định danh", item.getIdentifierCode(), item::setIdentifierCode, item),
-                textField("Tình trạng", item.getStatusText(), item::setStatusText, item)
+                entityComboBox("assetView.field.category.placeholder",
+                        item.getCategory(), assetCategoriesDc, item::setCategory, item),
+                textField("assetView.field.identifierCode.placeholder",
+                        item.getIdentifierCode(), item::setIdentifierCode, item),
+                entityComboBox("assetView.field.condition.placeholder",
+                        item.getCondition(), assetConditionsDc, item::setCondition, item)
         );
         layout.add(subRow);
 
@@ -239,8 +270,11 @@ public class AssetView extends StandardView {
     private Component createDepreciationPolicyCell(Asset item) {
         VerticalLayout layout = cellStack();
         layout.add(
-                textField("Phương pháp tính KH", item.getDepreciationMethod(), item::setDepreciationMethod, item),
-                textField("Không tính KH", item.getNonDepreciationReason(), item::setNonDepreciationReason, item)
+                entityComboBox("assetView.field.depreciationMethod.placeholder",
+                        item.getDepreciationMethod(), depreciationMethodsDc, item::setDepreciationMethod, item),
+                entityComboBox("assetView.field.depreciationSkipReason.placeholder",
+                        item.getDepreciationSkipReason(), depreciationSkipReasonsDc,
+                        item::setDepreciationSkipReason, item)
         );
 
         return layout;
@@ -249,8 +283,10 @@ public class AssetView extends StandardView {
     private Component createDepreciationValueCell(Asset item) {
         VerticalLayout layout = cellStack();
         layout.add(
-                numberField("Nguyên giá", item.getOriginalCost(), 1000.0, item::setOriginalCost, item),
-                numberField("Giá trị tính KH", item.getDepreciationCost(), 1000.0, item::setDepreciationCost, item)
+                numberField("assetView.field.originalCost.placeholder",
+                        item.getOriginalCost(), 1000.0, item::setOriginalCost, item),
+                numberField("assetView.field.depreciationCost.placeholder",
+                        item.getDepreciationCost(), 1000.0, item::setDepreciationCost, item)
         );
 
         return layout;
@@ -259,8 +295,11 @@ public class AssetView extends StandardView {
     private Component createDepreciationTimeCell(Asset item) {
         VerticalLayout layout = cellStack();
         layout.add(
-                numberField("Thời gian tính KH", item.getDepreciationTime(), 1.0, item::setDepreciationTime, item),
-                textField("Đơn vị tính", item.getDepreciationTimeUnit(), item::setDepreciationTimeUnit, item)
+                numberField("assetView.field.depreciationTime.placeholder",
+                        item.getDepreciationTime(), 1.0, item::setDepreciationTime, item),
+                entityComboBox("assetView.field.depreciationTimeUnit.placeholder",
+                        item.getDepreciationTimeUnit(), depreciationTimeUnitsDc,
+                        item::setDepreciationTimeUnit, item)
         );
 
         return layout;
@@ -269,16 +308,18 @@ public class AssetView extends StandardView {
     private Component createUsageInfoCell(Asset item) {
         VerticalLayout layout = cellStack();
         layout.add(
-                textField("Bộ phận sử dụng", item.getDepartmentUsing(), item::setDepartmentUsing, item),
-                textField("Người sử dụng", item.getUserUsing(), item::setUserUsing, item)
+                entityComboBox("assetView.field.departmentUsing.placeholder",
+                        item.getDepartmentUsing(), departmentsDc, item::setDepartmentUsing, item),
+                entityComboBox("assetView.field.employeeUsing.placeholder",
+                        item.getEmployeeUsing(), employeesDc, item::setEmployeeUsing, item)
         );
 
         return layout;
     }
 
-    private TextField textField(String placeholder, String value, Consumer<String> setter, Asset item) {
+    private TextField textField(String placeholderKey, String value, Consumer<String> setter, Asset item) {
         TextField field = uiComponents.create(TextField.class);
-        field.setPlaceholder(placeholder);
+        field.setPlaceholder(message(placeholderKey));
         field.setWidthFull();
         field.addThemeName("small");
         field.addClassName("asset-inline-field");
@@ -296,9 +337,9 @@ public class AssetView extends StandardView {
         return field;
     }
 
-    private NumberField numberField(String placeholder, Double value, double step, Consumer<Double> setter, Asset item) {
+    private NumberField numberField(String placeholderKey, Double value, double step, Consumer<Double> setter, Asset item) {
         NumberField field = uiComponents.create(NumberField.class);
-        field.setPlaceholder(placeholder);
+        field.setPlaceholder(message(placeholderKey));
         field.setWidthFull();
         field.addThemeName("small");
         field.addClassName("asset-inline-field");
@@ -310,6 +351,29 @@ public class AssetView extends StandardView {
             if (!Objects.equals(event.getOldValue(), event.getValue())) {
                 setter.accept(event.getValue());
                 dataContext.setModified(item, true);
+            }
+        });
+
+        return field;
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> EntityComboBox<T> entityComboBox(String placeholderKey, T value,
+                                                 CollectionContainer<T> options,
+                                                 Consumer<T> setter, Asset item) {
+        EntityComboBox<T> field = uiComponents.create(EntityComboBox.class);
+        field.setPlaceholder(message(placeholderKey));
+        field.setWidthFull();
+        field.addClassName("asset-inline-field");
+        field.setClearButtonVisible(true);
+        field.setMetaClass(options.getEntityMetaClass());
+        field.setItems(options);
+        field.setValue(value);
+        field.addValueChangeListener(event -> {
+            if (!Objects.equals(event.getOldValue(), event.getValue())) {
+                setter.accept(event.getValue());
+                dataContext.setModified(item, true);
+                applyFilter();
             }
         });
 
@@ -337,15 +401,22 @@ public class AssetView extends StandardView {
     }
 
     private void generateGridHeaders() {
-        setSimpleHeader("lineNumber", "STT");
-        setGroupedHeader("assetInfo", "Tài sản", "Mã định danh", "Tình trạng");
-        setSimpleHeader("quantity", "Số lượng");
-        setSimpleHeader("unitPrice", "Đơn giá");
-        setGroupedHeader("depreciationPolicy", "Phương pháp tính KH", "Không tính KH");
-        setGroupedHeader("depreciationValue", "Nguyên giá", "Giá trị tính KH");
-        setGroupedHeader("depreciationTimeInfo", "Thời gian tính KH", "Đơn vị tính");
-        setGroupedHeader("usageInfo", "Bộ phận sử dụng", "Người sử dụng");
-        setSimpleHeader("note", "Ghi chú");
+        setSimpleHeader("lineNumber", message("assetView.header.lineNumber"));
+        setGroupedHeader("assetInfo", message("assetView.header.asset"),
+                message("assetView.header.category"),
+                message("assetView.header.identifierCode"),
+                message("assetView.header.condition"));
+        setSimpleHeader("quantity", message("assetView.header.quantity"));
+        setSimpleHeader("unitPrice", message("assetView.header.unitPrice"));
+        setGroupedHeader("depreciationPolicy", message("assetView.header.depreciationPolicy"),
+                message("assetView.header.depreciationSkipReason"));
+        setGroupedHeader("depreciationValue", message("assetView.header.originalCost"),
+                message("assetView.header.depreciationCost"));
+        setGroupedHeader("depreciationTimeInfo", message("assetView.header.depreciationTime"),
+                message("assetView.header.depreciationTimeUnit"));
+        setGroupedHeader("usageInfo", message("assetView.header.departmentUsing"),
+                message("assetView.header.employeeUsing"));
+        setSimpleHeader("note", message("assetView.header.note"));
         setSimpleHeader("columnAction", "");
     }
 
@@ -413,14 +484,46 @@ public class AssetView extends StandardView {
         String lower = value.trim().toLowerCase(Locale.ROOT);
         dataView.setFilter(item -> contains(item.getName(), lower)
                 || contains(item.getIdentifierCode(), lower)
-                || contains(item.getStatusText(), lower)
+                || contains(item.getCategory(), lower)
+                || contains(item.getCondition(), lower)
+                || contains(item.getDepreciationMethod(), lower)
+                || contains(item.getDepreciationSkipReason(), lower)
+                || contains(item.getDepreciationTimeUnit(), lower)
                 || contains(item.getDepartmentUsing(), lower)
-                || contains(item.getUserUsing(), lower)
+                || contains(item.getEmployeeUsing(), lower)
                 || contains(item.getNote(), lower));
     }
 
     private boolean contains(String value, String lowerSearchText) {
         return value != null && value.toLowerCase(Locale.ROOT).contains(lowerSearchText);
+    }
+
+    private boolean contains(AssetCategory value, String lowerSearchText) {
+        return value != null && (contains(value.getName(), lowerSearchText) || contains(value.getCode(), lowerSearchText));
+    }
+
+    private boolean contains(AssetCondition value, String lowerSearchText) {
+        return value != null && (contains(value.getName(), lowerSearchText) || contains(value.getCode(), lowerSearchText));
+    }
+
+    private boolean contains(DepreciationMethod value, String lowerSearchText) {
+        return value != null && (contains(value.getName(), lowerSearchText) || contains(value.getCode(), lowerSearchText));
+    }
+
+    private boolean contains(DepreciationSkipReason value, String lowerSearchText) {
+        return value != null && (contains(value.getName(), lowerSearchText) || contains(value.getCode(), lowerSearchText));
+    }
+
+    private boolean contains(DepreciationTimeUnit value, String lowerSearchText) {
+        return value != null && (contains(value.getName(), lowerSearchText) || contains(value.getCode(), lowerSearchText));
+    }
+
+    private boolean contains(Department value, String lowerSearchText) {
+        return value != null && (contains(value.getName(), lowerSearchText) || contains(value.getCode(), lowerSearchText));
+    }
+
+    private boolean contains(Employee value, String lowerSearchText) {
+        return value != null && (contains(value.getFullName(), lowerSearchText) || contains(value.getCode(), lowerSearchText));
     }
 
     private void removeAsset(Asset asset) {
@@ -457,19 +560,31 @@ public class AssetView extends StandardView {
 
     private void copyAssetFields(Asset source, Asset target) {
         target.setName(source.getName());
+        target.setCategory(source.getCategory());
         target.setIdentifierCode(source.getIdentifierCode());
-        target.setStatusText(source.getStatusText());
+        target.setCondition(source.getCondition());
         target.setQuantity(source.getQuantity());
         target.setUnitPrice(source.getUnitPrice());
         target.setDepreciationMethod(source.getDepreciationMethod());
-        target.setNonDepreciationReason(source.getNonDepreciationReason());
+        target.setDepreciationSkipReason(source.getDepreciationSkipReason());
         target.setOriginalCost(source.getOriginalCost());
         target.setDepreciationCost(source.getDepreciationCost());
         target.setDepreciationTime(source.getDepreciationTime());
         target.setDepreciationTimeUnit(source.getDepreciationTimeUnit());
         target.setDepartmentUsing(source.getDepartmentUsing());
-        target.setUserUsing(source.getUserUsing());
+        target.setEmployeeUsing(source.getEmployeeUsing());
         target.setNote(source.getNote());
+    }
+
+    private DepreciationTimeUnit findByCode(CollectionContainer<DepreciationTimeUnit> container, String code) {
+        return container.getItems().stream()
+                .filter(item -> Objects.equals(item.getCode(), code))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private String message(String key) {
+        return messageBundle.getMessage(key);
     }
 
     private String emptyToNull(String value) {
