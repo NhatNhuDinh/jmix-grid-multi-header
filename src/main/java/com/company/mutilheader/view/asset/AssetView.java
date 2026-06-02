@@ -37,14 +37,19 @@ import io.jmix.flowui.view.ViewDescriptor;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @Route(value = "asset-view", layout = MainView.class)
 @ViewController(id = "AssetView")
 @ViewDescriptor(path = "asset-view.xml")
 public class AssetView extends StandardView {
+
+    private final Map<String, Component> fieldCache = new HashMap<>();
 
     @ViewComponent
     private DataContext dataContext;
@@ -132,6 +137,7 @@ public class AssetView extends StandardView {
         }
 
         dataContext.save();
+        clearComponentCache();
         assetsDl.load();
         notifications.show("Đã lưu dữ liệu.");
     }
@@ -139,6 +145,7 @@ public class AssetView extends StandardView {
     @Subscribe("reloadButton")
     public void onReloadButtonClick(final ClickEvent<Button> event) {
         dataContext.clear();
+        clearComponentCache();
         assetsDl.load();
         notifications.show("Đã tải lại dữ liệu.");
     }
@@ -154,57 +161,65 @@ public class AssetView extends StandardView {
 
     @Supply(to = "assetsDataGrid.assetInfo", subject = "renderer")
     private Renderer<Asset> assetsDataGridAssetInfoRenderer() {
-        return new ComponentRenderer<>(this::createAssetInfoCell);
+        return new ComponentRenderer<>(item ->
+                cachedCell("assetInfo", item, () -> createAssetInfoCell(item)));
     }
 
     @Supply(to = "assetsDataGrid.quantity", subject = "renderer")
     private Renderer<Asset> assetsDataGridQuantityRenderer() {
         return new ComponentRenderer<>(item ->
-                numberField("Số lượng", item.getQuantity(), 1.0, item::setQuantity, item));
+                cachedCell("quantity", item,
+                        () -> numberField("Số lượng", item.getQuantity(), 1.0, item::setQuantity, item)));
     }
 
     @Supply(to = "assetsDataGrid.unitPrice", subject = "renderer")
     private Renderer<Asset> assetsDataGridUnitPriceRenderer() {
         return new ComponentRenderer<>(item ->
-                numberField("Đơn giá", item.getUnitPrice(), 1000.0, item::setUnitPrice, item));
+                cachedCell("unitPrice", item,
+                        () -> numberField("Đơn giá", item.getUnitPrice(), 1000.0, item::setUnitPrice, item)));
     }
 
     @Supply(to = "assetsDataGrid.depreciationPolicy", subject = "renderer")
     private Renderer<Asset> assetsDataGridDepreciationPolicyRenderer() {
-        return new ComponentRenderer<>(this::createDepreciationPolicyCell);
+        return new ComponentRenderer<>(item ->
+                cachedCell("depreciationPolicy", item, () -> createDepreciationPolicyCell(item)));
     }
 
     @Supply(to = "assetsDataGrid.depreciationValue", subject = "renderer")
     private Renderer<Asset> assetsDataGridDepreciationValueRenderer() {
-        return new ComponentRenderer<>(this::createDepreciationValueCell);
+        return new ComponentRenderer<>(item ->
+                cachedCell("depreciationValue", item, () -> createDepreciationValueCell(item)));
     }
 
     @Supply(to = "assetsDataGrid.depreciationTimeInfo", subject = "renderer")
     private Renderer<Asset> assetsDataGridDepreciationTimeInfoRenderer() {
-        return new ComponentRenderer<>(this::createDepreciationTimeCell);
+        return new ComponentRenderer<>(item ->
+                cachedCell("depreciationTimeInfo", item, () -> createDepreciationTimeCell(item)));
     }
 
     @Supply(to = "assetsDataGrid.usageInfo", subject = "renderer")
     private Renderer<Asset> assetsDataGridUsageInfoRenderer() {
-        return new ComponentRenderer<>(this::createUsageInfoCell);
+        return new ComponentRenderer<>(item ->
+                cachedCell("usageInfo", item, () -> createUsageInfoCell(item)));
     }
 
     @Supply(to = "assetsDataGrid.note", subject = "renderer")
     private Renderer<Asset> assetsDataGridNoteRenderer() {
         return new ComponentRenderer<>(item ->
-                textField("Nhập ghi chú", item.getNote(), item::setNote, item));
+                cachedCell("note", item,
+                        () -> textField("Nhập ghi chú", item.getNote(), item::setNote, item)));
     }
 
     @Supply(to = "assetsDataGrid.columnAction", subject = "renderer")
     private Renderer<Asset> assetsDataGridColumnActionRenderer() {
-        return new ComponentRenderer<>(item -> {
+        return new ComponentRenderer<>(item -> cachedCell("columnAction", item, () -> {
             Button deleteButton = uiComponents.create(Button.class);
             deleteButton.setIcon(VaadinIcon.TRASH.create());
             deleteButton.getElement().setAttribute("title", "Xóa");
             deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY_INLINE);
             deleteButton.addClickListener(event -> removeAsset(item));
             return deleteButton;
-        });
+        }));
     }
 
     private Component createAssetInfoCell(Asset item) {
@@ -411,6 +426,33 @@ public class AssetView extends StandardView {
     private void removeAsset(Asset asset) {
         dataContext.remove(asset);
         assetsDc.getMutableItems().remove(asset);
+        removeComponentCache(asset);
+    }
+
+    private Component cachedCell(String columnKey, Asset item, Supplier<Component> componentFactory) {
+        String cacheKey = generateCacheKey(columnKey, item);
+        Component cachedComponent = fieldCache.get(cacheKey);
+        if (cachedComponent != null) {
+            return cachedComponent;
+        }
+
+        Component component = componentFactory.get();
+        fieldCache.put(cacheKey, component);
+        return component;
+    }
+
+    private String generateCacheKey(String columnKey, Asset item) {
+        Object itemKey = item.getId() != null ? item.getId() : System.identityHashCode(item);
+        return columnKey + ":" + itemKey;
+    }
+
+    private void removeComponentCache(Asset item) {
+        String itemKey = item.getId() != null ? item.getId().toString() : String.valueOf(System.identityHashCode(item));
+        fieldCache.keySet().removeIf(cacheKey -> cacheKey.endsWith(":" + itemKey));
+    }
+
+    private void clearComponentCache() {
+        fieldCache.clear();
     }
 
     private void copyAssetFields(Asset source, Asset target) {
