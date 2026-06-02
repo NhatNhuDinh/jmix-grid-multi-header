@@ -1,0 +1,87 @@
+.asset-inline-view {
+    box-sizing: border-box;
+}
+
+.asset-action-panel {
+    gap: 0.5rem;
+}
+
+vaadin-grid.asset-inline-grid::part(header-cell) {
+    background: #fff0cf;
+    color: #2f2f2f;
+    font-weight: 500;
+    padding: 0;
+}
+
+vaadin-grid.asset-inline-grid::part(body-cell) {
+    padding: 4px 6px;
+    vertical-align: top;
+}
+
+.asset-header-single,
+.asset-multi-header {
+    min-height: 48px;
+    width: 100%;
+}
+
+.asset-header-single {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    padding: 0 6px;
+    text-align: center;
+}
+
+.asset-header-title,
+.asset-header-child {
+    align-items: center;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    min-height: 24px;
+    overflow: hidden;
+    padding: 0 6px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.asset-header-title {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.asset-header-subrow {
+    min-height: 24px;
+}
+
+.asset-header-subrow .asset-header-child + .asset-header-child {
+    border-left: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.asset-cell-stack {
+    gap: 3px;
+    min-width: 0;
+}
+
+.asset-cell-row {
+    gap: 4px;
+    min-width: 0;
+}
+
+.asset-cell-row > * {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.asset-inline-field {
+    min-width: 0;
+}
+
+.asset-row-number {
+    align-items: center;
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    width: 100%;
+}

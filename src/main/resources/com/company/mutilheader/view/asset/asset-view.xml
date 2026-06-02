@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://assetView.title"
+      focusComponent="assetsDataGrid">
+    <data readOnly="false">
+        <collection id="assetsDc"
+                    class="com.company.mutilheader.entity.Asset">
+            <fetchPlan extends="_base"/>
+            <loader id="assetsDl" readOnly="false">
+                <query>
+                    <![CDATA[select e from Asset e order by e.createdDate desc]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <vbox id="root"
+              width="100%"
+              height="100%"
+              padding="false"
+              spacing="true"
+              classNames="asset-inline-view">
+            <hbox id="actionPanel"
+                  width="100%"
+                  alignItems="CENTER"
+                  classNames="asset-action-panel">
+                <textField id="searchField"
+                           placeholder="Tìm theo tài sản, mã định danh, người sử dụng"
+                           clearButtonVisible="true"
+                           width="360px">
+                    <prefix>
+                        <icon icon="vaadin:search"/>
+                    </prefix>
+                </textField>
+                <span css="flex-grow:1;"/>
+                <button id="addButton"
+                        text="Thêm"
+                        themeNames="primary, small"/>
+                <button id="copyButton"
+                        text="Sao chép"
+                        themeNames="small"/>
+                <button id="removeButton"
+                        text="Xóa"
+                        themeNames="error, small"/>
+                <button id="saveButton"
+                        text="Lưu"
+                        themeNames="primary, small"/>
+                <button id="reloadButton"
+                        text="Tải lại"
+                        themeNames="small"/>
+            </hbox>
+            <dataGrid id="assetsDataGrid"
+                      dataContainer="assetsDc"
+                      width="100%"
+                      minHeight="26em"
+                      classNames="asset-inline-grid"
+                      themeNames="column-borders, row-stripes, compact">
+                <columns sortable="false" resizable="true">
+                    <column key="lineNumber" flexGrow="0" width="60px" textAlign="CENTER"/>
+                    <column key="assetInfo" flexGrow="4"/>
+                    <column property="quantity" flexGrow="1"/>
+                    <column property="unitPrice" flexGrow="1"/>
+                    <column key="depreciationPolicy" flexGrow="3"/>
+                    <column key="depreciationValue" flexGrow="3"/>
+                    <column key="depreciationTimeInfo" flexGrow="3"/>
+                    <column key="usageInfo" flexGrow="3"/>
+                    <column property="note" flexGrow="2"/>
+                    <column key="columnAction" flexGrow="0" width="60px" textAlign="CENTER"/>
+                </columns>
+            </dataGrid>
+        </vbox>
+    </layout>
+</view>
